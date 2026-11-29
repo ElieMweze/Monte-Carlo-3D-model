@@ -68,10 +68,11 @@ type *MwezeMC3D*).
    X11/XCB libraries Qt needs.
 2. Creates a private Python environment in `~/.local/share/mwezemc3d/venv`.
 3. `pip install`s MwezeMC3D with NumPy, SciPy, Matplotlib, VTK, PyVista and Qt (PySide6).
-4. Adds the `mwezemc3d` command to `~/.local/bin`, a launcher in the application menu, and checks
-   that everything works.
+4. Adds the `mwezemc3d` command to `~/.local/bin` and the launcher with its icon to the application
+   menu (`mwezemc3d desktop`), then checks that everything works.
 
 Already have the system packages? Run `./install.sh --no-apt`.
+Want an icon on the Desktop too? Run `./install.sh --desktop-shortcut`.
 </details>
 
 <details>
@@ -92,6 +93,67 @@ pip install ./Monte-Carlo-3D-model
 ```bash
 mwezemc3d
 ```
+</details>
+
+### Add the MwezeMC3D icon to the Ubuntu menu
+
+`./install.sh` already does this. If the icon is missing, or if you installed MwezeMC3D by hand with
+`pip`, run:
+
+```bash
+mwezemc3d desktop
+```
+
+It installs the launcher (`~/.local/share/applications/mwezemc3d.desktop`) and the icon in every
+size (`~/.local/share/icons/hicolor/…/mwezemc3d.png` and `.svg`), then refreshes the menu.
+Press the <kbd>Super</kbd> key and type **MwezeMC3D**. To keep it in the dock, start it, right-click its
+icon in the dock and choose **Pin to Dash** (Ubuntu 24.04) or **Add to Favorites** (Ubuntu 22.04).
+
+Also want an icon on the Desktop?
+
+```bash
+mwezemc3d desktop --shortcut
+```
+
+On Ubuntu, right-click the new Desktop icon once and choose **Allow Launching**.
+To take the icon out of the menu again:
+
+```bash
+mwezemc3d desktop --remove
+```
+
+<details>
+<summary><b>The same thing with plain shell commands (no MwezeMC3D command needed)</b></summary>
+
+Run these from the `Monte-Carlo-3D-model` folder:
+
+```bash
+mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/scalable/apps
+```
+
+```bash
+cp mwezemc3d/resources/mwezemc3d.svg ~/.local/share/icons/hicolor/scalable/apps/
+```
+
+```bash
+cat > ~/.local/share/applications/mwezemc3d.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=MwezeMC3D
+Comment=Visualise MCNP and OpenMC geometries in 3D
+Exec=$HOME/.local/bin/mwezemc3d gui %f
+Icon=mwezemc3d
+Terminal=false
+Categories=Science;Physics;
+StartupWMClass=mwezemc3d
+EOF
+```
+
+```bash
+update-desktop-database ~/.local/share/applications; gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
+```
+
+If the icon does not appear at once, log out and back in.
 </details>
 
 **Update** to the latest version: `cd Monte-Carlo-3D-model && git pull && ./install.sh --no-apt`  
@@ -138,6 +200,7 @@ mwezemc3d slice  model.i --plane z=30 --labels -o z30.png
 mwezemc3d render model.i --clip y=0 --quality High -o cutaway.png
 mwezemc3d export model.i -o model.vtm                   # one block per cell, for ParaView
 mwezemc3d examples                                      # where the example models are
+mwezemc3d desktop                                       # add the icon to the Ubuntu menu
 ```
 
 `slice` writes an exact, labelled picture with a material legend:

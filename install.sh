@@ -4,6 +4,7 @@
 #
 #      ./install.sh            install everything (asks for your password once)
 #      ./install.sh --no-apt   skip the system packages (already installed)
+#      ./install.sh --desktop-shortcut   also put an icon on the Desktop
 #
 #  Everything goes into your home folder:
 #      ~/.local/share/mwezemc3d     private Python environment
@@ -14,15 +15,15 @@ set -euo pipefail
 
 PREFIX="${MWEZEMC3D_HOME:-$HOME/.local/share/mwezemc3d}"
 BIN_DIR="$HOME/.local/bin"
-APPS_DIR="$HOME/.local/share/applications"
-ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKIP_APT=0
+SHORTCUT=0
 
 for arg in "$@"; do
     case "$arg" in
         --no-apt) SKIP_APT=1 ;;
-        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+        --desktop-shortcut) SHORTCUT=1 ;;
+        -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
         *) echo "Unknown option: $arg (try --help)"; exit 1 ;;
     esac
 done
@@ -74,25 +75,12 @@ step "3/4" "MwezeMC3D and its packages (VTK, PyVista, Qt) - a few minutes the fi
 "$PREFIX/venv/bin/python" -m pip install --upgrade "$SRC"
 
 # ---------------------------------------------------------------- 4
-step "4/4" "Command and application-menu shortcut"
-mkdir -p "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
+step "4/4" "Command, application-menu entry and icon"
+mkdir -p "$BIN_DIR"
 ln -sf "$PREFIX/venv/bin/mwezemc3d" "$BIN_DIR/mwezemc3d"
-cp "$SRC/mwezemc3d/resources/mwezemc3d.svg" "$ICON_DIR/mwezemc3d.svg"
-cat > "$APPS_DIR/mwezemc3d.desktop" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=MwezeMC3D
-GenericName=Monte Carlo 3D model viewer
-Comment=Visualise MCNP and OpenMC geometries in 3D
-Exec=$PREFIX/venv/bin/mwezemc3d gui %f
-Icon=mwezemc3d
-Terminal=false
-Categories=Science;Physics;Education;Graphics;
-Keywords=MCNP;OpenMC;Monte Carlo;nuclear;neutronics;geometry;3D;
-StartupWMClass=mwezemc3d
-DESKTOP
-command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
-command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+DESKTOP_ARGS=""
+if [ "$SHORTCUT" -eq 1 ]; then DESKTOP_ARGS="--shortcut"; fi
+"$PREFIX/venv/bin/mwezemc3d" desktop $DESKTOP_ARGS
 
 # make sure ~/.local/bin is on the PATH
 NEED_NEW_SHELL=0

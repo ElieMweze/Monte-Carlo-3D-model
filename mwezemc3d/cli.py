@@ -8,6 +8,7 @@
     mwezemc3d render model.i --clip y=0 -o view.png
     mwezemc3d export model.i -o model.vtm
     mwezemc3d examples                list the example models
+    mwezemc3d desktop                 add the icon to the Ubuntu application menu
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from pathlib import Path
 
 from . import APP_LONG_NAME, APP_NAME, __version__
 
-COMMANDS = ("gui", "info", "locate", "slice", "render", "export", "examples")
+COMMANDS = ("gui", "info", "locate", "slice", "render", "export", "examples", "desktop")
 
 
 def examples_dir() -> Path:
@@ -227,6 +228,16 @@ def cmd_examples(a) -> int:
     return 0
 
 
+def cmd_desktop(a) -> int:
+    from . import desktop
+
+    if a.remove:
+        desktop.remove()
+    else:
+        desktop.install(shortcut=a.shortcut)
+    return 0
+
+
 def cmd_gui(a) -> int:
     from .gui.app import run
 
@@ -295,6 +306,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("examples", help="list the bundled example models")
     sp.set_defaults(func=cmd_examples)
+
+    sp = sub.add_parser("desktop", help="add MwezeMC3D (with its icon) to the application menu")
+    sp.add_argument("--shortcut", action="store_true", help="also put an icon on the Desktop")
+    sp.add_argument("--remove", action="store_true", help="remove the menu entry, icons and shortcut")
+    sp.set_defaults(func=cmd_desktop)
     return p
 
 

@@ -22,6 +22,10 @@ jobs:
           mwezemc3d info mwezemc3d/examples/mcnp/cask.i
           mwezemc3d locate mwezemc3d/examples/mcnp/pwr_assembly.i 0 0 30
           mwezemc3d slice mwezemc3d/examples/openmc/hex_assembly/model.xml --plane z=0 -o slice.png
+          test -f ~/.local/share/applications/mwezemc3d.desktop
+          test -f ~/.local/share/icons/hicolor/256x256/apps/mwezemc3d.png
+          sudo apt-get install -y desktop-file-utils
+          desktop-file-validate ~/.local/share/applications/mwezemc3d.desktop
       - name: Unit tests
         run: |
           ~/.local/share/mwezemc3d/venv/bin/pip install pytest
