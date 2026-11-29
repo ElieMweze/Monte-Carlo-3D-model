@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with install.sh (exactly as a user would)
+        run: ./install.sh
+      - name: Command line smoke tests
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          mwezemc3d --version
+          mwezemc3d info mwezemc3d/examples/mcnp/cask.i
+          mwezemc3d locate mwezemc3d/examples/mcnp/pwr_assembly.i 0 0 30
+          mwezemc3d slice mwezemc3d/examples/openmc/hex_assembly/model.xml --plane z=0 -o slice.png
+      - name: Unit tests
+        run: |
+          ~/.local/share/mwezemc3d/venv/bin/pip install pytest
+          ~/.local/share/mwezemc3d/venv/bin/python -m pytest -q
+      - name: GUI starts (virtual display)
+        run: |
+          sudo apt-get install -y xvfb
+          export PATH="$HOME/.local/bin:$PATH"
+          timeout 20 xvfb-run -a mwezemc3d mwezemc3d/examples/mcnp/cask.i || [ $? -eq 124 ]

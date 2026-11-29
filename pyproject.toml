@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mwezemc3d"
+dynamic = ["version"]
+description = "MwezeMC3D (Mweze Monte Carlo 3D): 3D visualisation of MCNP and OpenMC geometries"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Elie Mweze" }]
+keywords = ["MCNP", "OpenMC", "Monte Carlo", "neutronics", "nuclear engineering", "CSG", "3D viewer", "visualisation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.8",
+    "matplotlib>=3.5",
+    "vtk>=9.3",
+    "pyvista>=0.43",
+    "pyvistaqt>=0.11",
+    "qtpy>=2.0",
+    "PySide6-Essentials>=6.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+mwezemc3d = "mwezemc3d.cli:main"
+
+[project.gui-scripts]
+mwezemc3d-gui = "mwezemc3d.gui.app:run"
+
+[project.urls]
+Homepage = "https://github.com/ElieMweze/Monte-Carlo-3D-model"
+
+[tool.setuptools.dynamic]
+version = { attr = "mwezemc3d.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["mwezemc3d*"]
+
+[tool.setuptools.package-data]
+mwezemc3d = ["resources/*", "examples/*/*", "examples/*/*/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

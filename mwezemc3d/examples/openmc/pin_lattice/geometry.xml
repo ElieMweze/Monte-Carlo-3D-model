@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<geometry>
+  <!-- fuel pin (universe 1) -->
+  <surface id="1" type="z-cylinder" coeffs="0 0 0.39218" name="fuel OR"/>
+  <surface id="2" type="z-cylinder" coeffs="0 0 0.40005" name="clad IR"/>
+  <surface id="3" type="z-cylinder" coeffs="0 0 0.45720" name="clad OR"/>
+  <cell id="1" name="fuel"     material="1" region="-1"    universe="1"/>
+  <cell id="2" name="gap"      material="4" region="1 -2"  universe="1"/>
+  <cell id="3" name="clad"     material="2" region="2 -3"  universe="1"/>
+  <cell id="4" name="moderator" material="3" region="3"    universe="1"/>
+  <!-- guide tube (universe 2) -->
+  <surface id="4" type="z-cylinder" coeffs="0 0 0.56134"/>
+  <surface id="5" type="z-cylinder" coeffs="0 0 0.60198"/>
+  <cell id="5" name="guide water" material="3" region="-4"    universe="2"/>
+  <cell id="6" name="guide tube"  material="2" region="4 -5"  universe="2"/>
+  <cell id="7" name="moderator"   material="3" region="5"     universe="2"/>
+  <!-- lattice -->
+  <lattice id="10" name="7x7 assembly">
+    <pitch>1.26 1.26</pitch>
+    <dimension>7 7</dimension>
+    <lower_left>-4.41 -4.41</lower_left>
+    <universes>
+      1 1 1 1 1 1 1
+      1 2 1 1 1 2 1
+      1 1 1 1 1 1 1
+      1 1 1 2 1 1 1
+      1 1 1 1 1 1 1
+      1 2 1 1 1 2 1
+      1 1 1 1 1 1 1
+    </universes>
+  </lattice>
+  <surface id="10" type="x-plane" coeffs="-4.41" boundary="reflective"/>
+  <surface id="11" type="x-plane" coeffs="4.41"  boundary="reflective"/>
+  <surface id="12" type="y-plane" coeffs="-4.41" boundary="reflective"/>
+  <surface id="13" type="y-plane" coeffs="4.41"  boundary="reflective"/>
+  <surface id="14" type="z-plane" coeffs="-50" boundary="vacuum"/>
+  <surface id="15" type="z-plane" coeffs="50"/>
+  <surface id="16" type="z-plane" coeffs="60" boundary="vacuum"/>
+  <surface id="17" type="sphere" coeffs="0 0 55 2.5" name="plenum spring"/>
+  <cell id="100" name="assembly" fill="10" region="10 -11 12 -13 14 -15"/>
+  <cell id="101" name="top plenum steel" material="5" region="10 -11 12 -13 15 -16 17"/>
+  <cell id="102" name="plenum ball" material="4" region="-17"/>
+</geometry>
